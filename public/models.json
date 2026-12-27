@@ -1,0 +1,812 @@
+[
+  {
+    "name": "右鋭",
+    "path": "public/assets/models/agents/0.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "炳漢",
+    "path": "public/assets/models/agents/6.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "虹胤",
+    "path": "public/assets/models/agents/27.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "貫成",
+    "path": "public/assets/models/agents/13.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "鴻罡",
+    "path": "public/assets/models/agents/17.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "鑫鎧",
+    "path": "public/assets/models/agents/1.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "城礫",
+    "path": "public/assets/models/agents/3.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "峻欽",
+    "path": "public/assets/models/agents/14.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "勁樺",
+    "path": "public/assets/models/agents/15.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "哨騎",
+    "path": "public/assets/models/agents/21.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "釋弘",
+    "path": "public/assets/models/agents/4.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "官儀",
+    "path": "public/assets/models/agents/10.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "硯帛",
+    "path": "public/assets/models/agents/8.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "辛符",
+    "path": "public/assets/models/agents/23.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "鼎渝",
+    "path": "public/assets/models/agents/25.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "雁序",
+    "path": "public/assets/models/agents/7.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "楷輒",
+    "path": "public/assets/models/agents/12.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "勇志",
+    "path": "public/assets/models/agents/11.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "裳婷",
+    "path": "public/assets/models/agents/19.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "哨虞",
+    "path": "public/assets/models/agents/20.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "雨槐",
+    "path": "public/assets/models/agents/5.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "盟煦",
+    "path": "public/assets/models/agents/9.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "茈菘",
+    "path": "public/assets/models/agents/16.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "彙靈",
+    "path": "public/assets/models/agents/26.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "緻璞",
+    "path": "public/assets/models/agents/18.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "衛亭",
+    "path": "public/assets/models/agents/2.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "郡埕",
+    "path": "public/assets/models/agents/22.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "陰嚎",
+    "path": "public/assets/models/agents/28.bin",
+    "clips": [
+      "Attack_1",
+      "Attack_2",
+      "Attack_3",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "鷹橡",
+    "path": "public/assets/models/agents/29.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  },
+  {
+    "name": "崇役",
+    "path": "public/assets/models/agents/24.bin",
+    "clips": [
+      "Attack_1",
+      "Skill_Q",
+      "Skill_E",
+      "Ult_Cast",
+      "Block",
+      "Parry_Success",
+      "Hit",
+      "Dodge",
+      "Idle",
+      "Run_F",
+      "Run_B",
+      "Strafe_L",
+      "Strafe_R",
+      "Jump_Start",
+      "Jump_Air",
+      "Land",
+      "Death"
+    ],
+    "anchors": [
+      "Muzzle_Socket"
+    ]
+  }
+]
