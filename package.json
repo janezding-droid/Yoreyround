@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build --base=./",
     "sim": "node --import tsx scripts/simulate.ts",
     "sync:models": "node --import tsx scripts/sync-models.ts",
-    "replay": "node --import tsx scripts/replay.ts"
+    "replay": "node --import tsx scripts/replay.ts",
+    "audit": "node --import tsx scripts/audit.ts"
   },
   "dependencies": {
     "three": "0.180.0"

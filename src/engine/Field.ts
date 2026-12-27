@@ -155,7 +155,7 @@ export class Field {
         t.v.魂 = 0;
         t.v.死期 = t.v.流血 = 0;
         b.speed(t);
-        t.av = base(t);
+        t.av = base(t) * 0.2;
         a.heal += t.hp;
         a.v.已復 = 1;
         b.event("復活", a, t, t.hp);
@@ -226,9 +226,9 @@ export class Field {
   souls(u: Unit) {
     for (const x of this.b.units.filter((x) => !x.hp && x.v.魂)) {
       if (u.name === "彙靈" && close(u, x)) {
-        if (x.side === u.side && u.energy >= 100 && !u.v.已復) continue;
+        if (x.side === u.side && !u.v.已復) continue;
         x.v.魂 = 0;
-        this.b.heal(u, u, 120);
+        this.b.heal(u, u, 165);
         u.v.E = 0;
         this.b.event("吸魂", u, x);
       } else if (x.side !== u.side && x.slot === u.slot) {
@@ -344,7 +344,7 @@ export class Field {
     a.s.偵察 = 0;
     a.customState.phase = "待命";
     for (const t of this.b.team(1 - a.side))
-      if (Math.abs(t.slot - a.v.靈鷹) <= 1) this.b.hit(a, t, 220, "範圍");
+      if (Math.abs(t.slot - a.v.靈鷹) <= 1) this.b.hit(a, t, 165, "範圍");
   }
 }
 // 各角色以自身量表、架勢與當前場地決定可觀測狀態。

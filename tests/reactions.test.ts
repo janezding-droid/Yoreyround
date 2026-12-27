@@ -88,7 +88,8 @@ test("分魂只轉嫁代受部分", () => {
   const { b, a, t } = setup("彙靈");
   const x = b.units[1];
   cast(b, a, x, "E");
-  x.shield = 0;
+  expect(a.shield).toBeGreaterThan(0);
+  a.shield = x.shield = 0;
   cast(b, a, t, "Q");
   const h = t.hp;
   b.hurt(t, x, 100);
@@ -273,4 +274,31 @@ test("手動收盾可重播", () => {
   g.play({ actor: 0, key: "A", target: 0, reaction: "收盾" });
   g.prepare();
   expect(BattleEngine.replay(g.log).log).toEqual(g.log);
+});
+
+test("彙靈保留友魂並從友軍陣亡回能拉條，復活者快速回場", () => {
+  const { a, b, t, f } = setup("彙靈"),
+    x = b.units[1];
+  a.energy = 0;
+  const av = a.av;
+  b.hurt(t, x, 9999);
+  expect(a.energy).toBe(35);
+  expect(a.av).toBeCloseTo(av / 2);
+  f.souls(a);
+  expect(x.v.魂).toBe(1);
+  a.energy = 100;
+  cast(b, a, x, "R");
+  expect(f.timers[0].av).toBe(36);
+  f.resolve(f.timers[0]);
+  expect(x.av).toBeCloseTo(2000 / x.speed);
+  expect(x.hp).toBe(x.max / 2);
+});
+test("哨騎衝陣號不再同時增加速度", () => {
+  const { a, b } = setup("哨騎");
+  const x = b.units[1],
+    av = x.av,
+    speed = x.speed;
+  cast(b, a, x, "Q");
+  expect(x.av).toBeCloseTo(av * 0.73);
+  expect(x.speed).toBe(speed);
 });

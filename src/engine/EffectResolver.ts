@@ -114,7 +114,7 @@ function resolveSkill(
         }
         if (a.s.位移 || t.s.浮空) light(a, "追擊");
       }
-      if (a.s.水刃) near.forEach((x) => hit(x, 105, "穿透"));
+      if (a.s.水刃) near.forEach((x) => hit(x, 168, "穿透"));
       if (name === "鼎渝" && cmd.option && b.can(a, "E")) {
         v.E = 3;
         cast(b, a, t, "E");
@@ -154,12 +154,12 @@ function resolveSkill(
       }
       case "右鋭R":
         for (let h = 1; h <= 5; h++) {
-          hit(t, 110, "單體", h === 5);
+          hit(t, 103, "單體", h === 5);
           b.flush();
         }
         break;
       case "炳漢Q":
-        all(95);
+        all(90);
         buff(e, "灼燒");
         zone("火海");
         break;
@@ -181,6 +181,7 @@ function resolveSkill(
         break;
       case "虹胤Q":
         put("烽火台");
+        b.shift(a, -0.18);
         v.火線 = +has("烽火台").some((x) =>
           has("烽火台").some((y) => x !== y && Math.abs(x.lane - y.lane) <= 2),
         );
@@ -229,7 +230,7 @@ function resolveSkill(
             h === 0 ? lane : h === 1 ? (dir > 0 ? 4 : 0) : dir > 0 ? 0 : 4;
           for (const c of b.cm.list(j))
             if (between(c.lane, p, end)) b.break(a, c);
-          for (const x of e) if (between(x.slot, p, end)) hit(x, 175, "破陣");
+          for (const x of e) if (between(x.slot, p, end)) hit(x, 115, "破陣");
           field.travel(a, end, "瞬移");
           p = end;
         }
@@ -240,15 +241,15 @@ function resolveSkill(
         for (let h = 0; h < 5; h++) {
           b.cm.list(j).forEach((c) => b.break(a, c));
           for (const x of e)
-            if (!x.s.位移 && !x.s.高閃 && hit(x, 48, "範圍")) b.shift(x, 0.1);
+            if (!x.s.位移 && !x.s.高閃 && hit(x, 48, "範圍")) b.shift(x, 0.075);
           b.flush();
         }
         break;
       case "鴻罡Q":
         for (const x of near)
-          if (hit(x, 175, "範圍")) {
+          if (hit(x, 168, "範圍")) {
             light(a, "天罡掌");
-            b.shift(x, 0.45);
+            b.shift(x, 0.26);
             if (field.push(a, x, outward(x))) light(a);
           }
         break;
@@ -288,12 +289,12 @@ function resolveSkill(
         break;
       }
       case "鑫鎧R":
-        all(230);
+        all(172);
         put("四劍掩體", a.slot);
         break;
       case "城礫Q":
         put("岩牆", cmd.slot ?? a.slot);
-        splash(135);
+        splash(165);
         v.岩域 = 1;
         break;
       case "城礫E": {
@@ -313,7 +314,9 @@ function resolveSkill(
       case "峻欽Q":
         field.interrupt(t);
         if (a.s.舉盾) {
-          all(190 + 1.2 * (v.承 || 0));
+          // 主目標承受完整盾擊，側翼只承受盾牆擴散。
+          for (const x of e)
+            hit(x, 110 + 1.2 * (v.承 || 0) * (x === t ? 1 : 0.18), "範圍");
           a.s.舉盾 = v.承 = 0;
           s.phase = "待命";
         } else hit(t, 190);
@@ -326,7 +329,7 @@ function resolveSkill(
         break;
       case "峻欽R":
         for (const x of e) {
-          hit(x, 210, "範圍");
+          hit(x, 158, "範圍");
           field.launch(x, a);
         }
         zone("高地", 0, lane, i, 3);
@@ -336,8 +339,8 @@ function resolveSkill(
         const n = (v.岳 || 0) * (cmd.option ? 0.5 : 1);
         v.岳 = 0;
         const slam = () => {
-          all(72 + n);
-          wave(0.18);
+          all(54 + n);
+          wave(0.12);
         };
         if (cmd.option) slam();
         else {
@@ -368,9 +371,9 @@ function resolveSkill(
       case "哨騎Q": {
         const wide = field.near(i, "軍旗", a.slot),
           friends = wide ? f : f.filter((x) => close(x, t));
-        wave(-0.38, friends);
-        wave(0.15, wide ? e : near);
-        buff(friends, "加速");
+        wave(-0.27, friends);
+        wave(0.08, wide ? e : near);
+
         buff(friends, "戍令");
         break;
       }
@@ -401,7 +404,7 @@ function resolveSkill(
           stat(x, "急行");
           stat(x, "戍令");
         }
-        wave(-0.45, f);
+        wave(-0.16, f);
         break;
       case "釋弘Q":
         if (hit(t, 200)) {
@@ -449,9 +452,9 @@ function resolveSkill(
         break;
       case "硯帛Q":
         for (const x of near)
-          if (hit(x, 170, "範圍")) {
+          if (hit(x, 135, "範圍")) {
             stat(x, "濕透", 2);
-            b.shift(x, 0.18);
+            b.shift(x, 0.12);
           }
         break;
       case "硯帛E": {
@@ -464,7 +467,7 @@ function resolveSkill(
         break;
       }
       case "硯帛R":
-        all(215);
+        all(165);
         e.forEach((x) => field.launch(x, a));
         zone("水路", 2, 2, i, 2);
         self("水路");
@@ -480,7 +483,7 @@ function resolveSkill(
         break;
       case "辛符R":
         for (const x of e.filter((x) => field.visible(x))) {
-          hit(x, 205, "範圍");
+          hit(x, 108, "範圍");
           stat(x, "封印", field.at(x, "墨漬") ? 2 : 1);
         }
         break;
@@ -490,11 +493,12 @@ function resolveSkill(
         break;
       case "鼎渝E":
         field.travel(a, lane, "瞬移");
-        for (let h = 0; h < 3; h++) hit(t, 85);
+        for (let h = 0; h < 3; h++) hit(t, 138);
         b.shift(a, -0.3);
         break;
       case "鼎渝R":
         self("水刃", 2);
+        b.shift(a, -0.4);
         s.phase = "急流";
         break;
       case "雁序Q":
@@ -512,9 +516,9 @@ function resolveSkill(
         );
         break;
       case "雁序R":
-        all(180);
-        all(80, near);
-        buff(e, "緩速");
+        all(135);
+        all(60, near);
+        buff(e, "緩速", 1);
         buff(e, "標記", 3);
         break;
       case "楷輒Q":
@@ -564,7 +568,7 @@ function resolveSkill(
         v.起點 = a.slot;
         v.可返 = 1;
         field.travel(a, lane, "瞬移");
-        hit(t, 290, "背襲");
+        hit(t, 335, "背襲");
         self("高閃");
         if (cmd.option) {
           field.travel(a, v.起點, "瞬移");
@@ -574,11 +578,11 @@ function resolveSkill(
       case "裳婷R":
         for (const p of [0, 2, 4]) {
           put("幻身", p);
-          b.queue.push(() => hit(t, 105, "追擊"));
+          b.queue.push(() => hit(t, 118, "追擊"));
         }
         break;
       case "哨虞Q":
-        splash(150);
+        splash(206);
         if (b.reflected?.size) break;
         put("響哨箭");
         buff(near, "顯形");
@@ -599,7 +603,7 @@ function resolveSkill(
         self("王旗", 3);
         v.王旗 = 1;
         for (const x of f.filter((x) => close(a, x, 2))) {
-          b.heal(a, x, 85);
+          b.heal(a, x, 65);
           stat(x, "增傷");
         }
         buff(
@@ -624,7 +628,7 @@ function resolveSkill(
         break;
       case "盟煦Q":
         for (const x of e.filter((x) => field.visible(x))) {
-          if (!hit(x, 92, "範圍")) continue;
+          if (!hit(x, 111, "範圍")) continue;
           stat(x, "致盲", 2);
           if (x.s.致盲) {
             v.E = 0;
@@ -633,7 +637,7 @@ function resolveSkill(
         }
         break;
       case "盟煦E":
-        b.shield(a, t, 260);
+        b.shield(a, t, 320);
         stat(t, "日冕", 4);
         stat(t, "加速");
         break;
@@ -658,25 +662,28 @@ function resolveSkill(
         buff(e, "藤環", 3);
         break;
       case "彙靈Q":
-        if (hit(t, 150)) {
+        if (hit(t, 310)) {
           field.travel(t, a.slot, "推擠");
           b.status(a, "鎖魂", 3, t);
         }
         break;
       case "彙靈E":
         stat(t, "分魂", 3);
-        b.shield(a, t, 140);
+        b.shield(a, t, 275);
+        b.shield(a, a, 180);
         break;
       case "彙靈R":
         v.牽魂 = 1;
+        b.shield(a, a, 215);
         s.phase = "復活引導";
-        field.delay(a, t, "牽魂", 55);
+        field.delay(a, t, "牽魂", 36);
         break;
       case "緻璞Q":
         if (cmd.option) zone("地玉", 0, lane, i, 4);
         else {
           stat(t, "玉片", 4);
           t.v.玉損 = 0;
+          b.shield(a, t, 195);
         }
         break;
       case "緻璞E": {
@@ -756,7 +763,7 @@ function resolveSkill(
         break;
       case "陰嚎E":
         for (const x of near)
-          if (hit(x, 155, "範圍")) {
+          if (hit(x, 210, "範圍")) {
             stat(x, "死期", 4);
             b.shift(x, 0.25);
             if (x.v.死期 >= 3) stat(x, "定身", 1);

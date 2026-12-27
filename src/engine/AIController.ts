@@ -22,6 +22,16 @@ export function decide(
     order.splice(1, 0, "E");
   if ((a.name === "峻欽" && !a.s.舉盾) || (a.name === "辛符" && !a.s.改寫))
     order.splice(1, 0, "E");
+  // 先製造標記再引爆，保留可銜接普攻的技能。
+  if (a.name === "右鋭" && !b.team(1 - a.side).some((t) => t.s.流血))
+    order.splice(1, 0, "E");
+  if (a.name === "鼎渝" && (a.s.水刃 || b.can(a, "E"))) order.splice(1, 0, "A");
+  if (a.name === "緻璞")
+    order.splice(1, 0, own.some((c) => c.name === "玉屏") ? "A" : "E");
+  if (a.name === "哨虞" && b.team(1 - a.side).some((t) => t.s.顯形) && a.v.Q)
+    order.splice(1, 0, "A");
+  if (a.name === "彙靈" && !b.team(a.side).some((x) => x.s.分魂))
+    order.splice(1, 0, "E");
   const key = order.find((k) => b.can(a, k))!;
   const list = b.targets(a, key);
   const targets = list
@@ -31,13 +41,20 @@ export function decide(
   if (a.name === "右鋭" && key === "Q") t = targets.find((x) => x.s.流血) || t;
   if (a.name === "硯帛" && key === "E") t = targets.find((x) => x.s.濕透) || t;
   if (a.name === "茈菘" && key === "E") t = targets.find((x) => x.s.中毒) || t;
+  if (a.name === "哨虞" && key === "A") t = targets.find((x) => x.s.顯形) || t;
+  if (a.name === "彙靈" && key === "E")
+    t =
+      targets.find((x) => x.hp < x.max) ||
+      [...targets].sort((x, y) => x.hp - y.hp)[0];
   const c: Command = { actor: a.id, key, target: t.id };
   if (key === "A") {
-    const object = list.find(
-      (x) =>
-        "owner" in x &&
-        (x.side === a.side || ["喪鐘", "弩塔", "烽火台"].includes(x.name)),
-    );
+    const object =
+      list.find((x) => "owner" in x && x.owner === a) ||
+      list.find(
+        (x) =>
+          "owner" in x &&
+          (x.side === a.side || ["喪鐘", "弩塔", "烽火台"].includes(x.name)),
+      );
     if (object) c.target = object.id;
   }
   if (key === "E" && a.name === "緻璞")
@@ -51,7 +68,7 @@ export function decide(
     c.option = true;
   if (key !== "R") {
     const soul = b.units.find((x) => x.side === a.side && !x.hp && x.v.魂);
-    if (a.name === "彙靈" && soul && !close(a, soul))
+    if (a.name === "彙靈" && !a.v.已復 && soul && !close(a, soul))
       c.step = a.slot + Math.sign(soul.slot - a.slot);
     else if (a.s.獵圍 && Math.abs(a.v.缺口 - a.slot) === 1) c.step = a.v.缺口;
     else if (

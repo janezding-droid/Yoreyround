@@ -260,6 +260,11 @@ export class BattleEngine {
     if (!t.hp) {
       this.event("陣亡", t);
       t.v.魂 = 1;
+      const ferryman = this.find(t.side, "彙靈");
+      if (ferryman && !ferryman.v.已復 && !ferryman.v.牽魂) {
+        this.energy(ferryman, 35);
+        this.shift(ferryman, -0.5);
+      }
       this.field.interrupt(t);
       if (this.cm.field?.owner === t) this.cm.field = undefined;
       for (const x of this.team(1 - t.side))
@@ -313,7 +318,7 @@ export class BattleEngine {
           }
         }
         this.queue.push(() => {
-          this.hit(r, a, n, "追擊");
+          this.hit(r, a, n * 0.78, "追擊");
         });
         return false;
       }
@@ -347,7 +352,7 @@ export class BattleEngine {
         this.queue.push(() => {
           if (t.hp) {
             f.travel(t, a.slot, "瞬移");
-            this.hit(t, a, 155, "追擊");
+            this.hit(t, a, 255, "追擊");
           }
         });
         return false;
@@ -358,7 +363,7 @@ export class BattleEngine {
         blind ||
         (!f.near(a.side, "霸陣旗", t.slot) &&
           this.rng.next() <
-            (t.s.高閃 ? 0.72 : t.s.閃避 ? 0.32 : t.name === "鴻罡" ? 0.16 : 0))
+            (t.s.高閃 ? 0.72 : t.s.閃避 ? 0.22 : t.name === "鴻罡" ? 0.16 : 0))
       ) {
         this.event(blind ? "落空" : "閃避", t);
         if (!blind) {
@@ -432,7 +437,7 @@ export class BattleEngine {
         f.zones.some((z) => z.owner === t))
     )
       n *= 0.8;
-    if (this.cm.list(t.side, "四劍掩體").length) n *= 0.78;
+    if (this.cm.list(t.side, "四劍掩體").length) n *= 0.86;
     if (a.name === "炳漢") n *= 1 + 0.55 * (1 - a.hp / a.max);
 
     if (
@@ -480,7 +485,7 @@ export class BattleEngine {
     if (a.name === "釋弘" && a.v.技能) this.status(t, "緩速", 2, a);
     if (a.name === "硯帛") {
       if (a.shield < 160) {
-        this.shield(a, a, 80);
+        this.shield(a, a, 52);
         a.shield = Math.min(160, a.shield);
       }
       if (a.shield >= 160) this.reduce(a);
@@ -539,7 +544,7 @@ export class BattleEngine {
       case "喪鐘":
         for (const x of foes) {
           this.status(x, "死期", 4, a);
-          this.hurt(a, x, 62);
+          this.hurt(a, x, 80);
         }
         break;
       case "軍旗":
@@ -626,7 +631,7 @@ export class BattleEngine {
       (x) => x.hp && x.s.王旗 && close(x, u, 2),
     )) {
       if (j.side === u.side) {
-        this.heal(j, u, 60);
+        this.heal(j, u, 54);
         this.status(u, "增傷", 1, j);
       } else this.status(u, "易傷", 1, j);
     }
@@ -849,7 +854,7 @@ export class BattleEngine {
     let stolen = false;
     if (k === "Q" || k === "E") {
       if (f.at(a, "墨漬")) {
-        this.shift(a, 0.35);
+        this.shift(a, 0.18);
         this.status(a, "顯形");
       }
       const b = this.find(1 - a.side, "辛符");
@@ -858,7 +863,7 @@ export class BattleEngine {
           b.v.墨 = (b.v.墨 || 0) + 1;
           if (b.v.墨 === 3) {
             b.v.墨 = 0;
-            this.shield(b, b, 140);
+            this.shield(b, b, 90);
             b.v.E = 0;
           }
         }
@@ -881,7 +886,7 @@ export class BattleEngine {
       if ("owner" in t) {
         if (a === t.owner && t.name === "玉屏") {
           this.break(a, t);
-          for (const x of this.team(1 - a.side)) this.hit(a, x, 195, "範圍");
+          for (const x of this.team(1 - a.side)) this.hit(a, x, 230, "範圍");
         } else
           this.break(a, t, t.side === a.side ? 99999 : 185, t.side === a.side);
       } else if (t.hp || (a.name === "彙靈" && k === "R"))
