@@ -1,3 +1,4 @@
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import * as T from "three";
 export function seal(color: string, r: number, sides = 8) {
   const group = new T.Group(),
@@ -33,6 +34,14 @@ export function seal(color: string, r: number, sides = 8) {
     x.position.set(0.89 * r * Math.sin(a), 0, -0.89 * r * Math.cos(a));
     group.add(x);
   }
+  const parts = group.children.map((child) => {
+    const mesh = child as T.Mesh;
+    mesh.updateMatrix();
+    return mesh.geometry.applyMatrix4(mesh.matrix) as T.BufferGeometry;
+  });
+  group.clear();
+  group.add(new T.Mesh(mergeGeometries(parts), m));
+  for (const geo of parts) geo.dispose();
   return group;
 }
 export class VfxSystem {
@@ -85,10 +94,10 @@ export class VfxSystem {
       x.material.opacity = 1 - t * t;
     });
   }
-  burst(p: T.Vector3, c: string) {
+  burst(p: T.Vector3, c: string, count = 12) {
     const g = new T.Group();
     g.position.copy(p);
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < count; i++) {
       const x = new T.Mesh(
         new T.OctahedronGeometry(0.045),
         new T.MeshBasicMaterial({

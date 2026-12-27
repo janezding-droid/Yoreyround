@@ -9,7 +9,10 @@ import { post } from "./PostProcess";
 import { HitstopController } from "./HitstopController";
 import { arena } from "./Arena";
 import { SfxEngine } from "../audio/SfxEngine";
-import { factions } from "../data/synergies";
+import { cue } from "./Score";
+import { perform, approach } from "./Performance";
+import { Ink } from "./Ink";
+import { draw, aimAtCaster } from "./Technique";
 const wait = (n: number) => new Promise<void>((ok) => setTimeout(ok, n));
 const V = T.Vector3;
 export class SceneManager {
@@ -19,6 +22,9 @@ export class SceneManager {
   audio = new SfxEngine();
   stop = new HitstopController();
   rigs: Rig[] = [];
+  frame?: (dt: number) => void;
+  points = new Map<number, T.Vector3>();
+  rim = new T.PointLight(0xffe0bb, 0, 5);
   version = 0;
   dim = 1;
   markers = new T.Group();
@@ -31,35 +37,55 @@ export class SceneManager {
         canvas: document.querySelector("canvas")!,
       }),
       c = this.director.cam;
+    r.shadowMap.enabled = innerHeight > 540;
+    r.shadowMap.type = T.PCFShadowMap;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.15;
     const fx = post(r, this.scene, c),
       lights = arena(this.scene);
-    this.scene.add(this.ring, this.focus, this.target, this.markers);
+    this.scene.add(this.rim, this.ring, this.focus, this.target, this.markers);
+    let quality = 1,
+      slowFrames = 0;
     const resize = () => {
       const w = r.domElement.clientWidth,
         h = r.domElement.clientHeight;
       c.aspect = w / h;
       c.updateProjectionMatrix();
-      const ratio = Math.min(devicePixelRatio, 1.4, 1550 / w);
-      r.setSize(w * ratio, h * ratio, false);
-      fx.setSize(w * ratio, h * ratio);
+      const ratio = Math.min(
+        devicePixelRatio,
+        h < 540 ? 1 : 1.35,
+        (h < 540 ? 940 : 1450) / w,
+      );
+      r.shadowMap.enabled = h > 540 && quality > 0.8;
+      r.setSize(w * ratio * quality, h * ratio * quality, false);
+      fx.setSize(w * ratio * quality, h * ratio * quality);
     };
     new ResizeObserver(resize).observe(r.domElement);
     resize();
     let last = 0;
     r.setAnimationLoop((ms) => {
-      if (this.stop.frozen) return;
+      if (this.stop.frozen) {
+        last = ms / 1000;
+        return;
+      }
       const t = ms / 1000,
         dt = Math.min(0.1, t - last);
       last = t;
-      lights(t, this.dim);
-      this.director.update(t, dt);
+      slowFrames = dt > 0.037 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+      if (slowFrames > 32 && quality > 0.72) {
+        quality -= 0.15;
+        slowFrames = 0;
+        resize();
+      }
+
       this.ring.rotation.y = t * 0.16;
       this.focus.rotation.y = t;
       for (const rig of this.rigs) rig.mixer.update(dt);
       if (this.director.draft && this.rigs.length)
         this.rigs[0].root.rotation.y = 0.26 + 0.18 * Math.sin(t * 0.7);
+      this.frame?.(dt);
+      lights(t, this.dim);
+      this.director.update(t, dt);
       fx.render();
       const bottoms = [0, 0];
       document.querySelectorAll<HTMLElement>("[data-pin]").forEach((el) => {
@@ -76,7 +102,7 @@ export class SceneManager {
           bottoms[side] = y;
         }
         el.style.top = y + "px";
-        el.hidden = v.z > 1 || !!this.director.shot?.ult;
+        el.hidden = v.z > 1 || !!this.director.close;
       });
     });
   }
@@ -152,6 +178,7 @@ export class SceneManager {
       }
     });
     this.markers.clear();
+    this.points.clear();
     if (field) {
       const ring = seal(field === "八卦" ? "#cfaa44" : "#ec432b", 4.85);
       ring.position.y = 0.025;
@@ -163,6 +190,7 @@ export class SceneManager {
         color = c.owner.a.colors[1];
       const g = seal(color, 0.42, 6);
       g.position.set(x, 0.03, (c.lane - 2) * 1.46);
+      this.points.set(c.id, g.position.clone());
       this.markers.add(g);
       const mat = new T.MeshStandardMaterial({
         color: 0x514538,
@@ -177,6 +205,43 @@ export class SceneManager {
         return o;
       };
       if (trap) continue;
+      if (
+        c.name === "獵網" ||
+        c.name === "響哨箭" ||
+        c.name === "藤種" ||
+        c.name === "靈狼"
+      ) {
+        if (c.name === "獵網") {
+          for (const d of [-1, 1])
+            for (let i = -2; i <= 2; i++) {
+              const wire = add(
+                new T.CylinderGeometry(0.014, 0.014, 1.25, 4),
+                0.56,
+              );
+              wire.position.z = i * 0.21;
+              wire.rotation.x = d * 0.53;
+            }
+        } else if (c.name === "響哨箭") {
+          add(new T.CylinderGeometry(0.025, 0.03, 1.36), 0.66).rotation.z =
+            -x * 0.16;
+          for (const i of [-1, 1])
+            add(new T.OctahedronGeometry(0.127), 1.24).position.set(
+              x * 0.094,
+              1.24,
+              i * 0.071,
+            );
+        } else if (c.name === "靈狼") {
+          for (const d of [-1, 1]) {
+            add(new T.ConeGeometry(0.118, 0.35, 4), 0.94).position.z = d * 0.14;
+            add(new T.OctahedronGeometry(0.19), 0.71).position.z = d * 0.094;
+          }
+          add(new T.ConeGeometry(0.175, 0.42, 4), 0.62).rotation.z = x * 1.57;
+        } else
+          for (let i = 0; i < 5; i++)
+            add(new T.ConeGeometry(0.12, 0.62, 5), 0.31).rotation.z =
+              (i - 2) * 0.42;
+        continue;
+      }
       if (c.name === "殘影" || c.name === "幻身") {
         const shade = clone(this.rigs[c.owner.id].root);
         const glow = new T.MeshBasicMaterial({
@@ -236,109 +301,288 @@ export class SceneManager {
       }
     }
   }
+  private impact(e: BattleEvent, units: Unit[], color: string, fast: boolean) {
+    const r = this.rigs[e.target],
+      a = this.rigs[e.actor],
+      p = this.points.get(e.target);
+    if (p && ["受擊", "摧毀", "運作", "修復延壽"].includes(e.kind)) {
+      this.vfx.circle(p, color, 0.88, fast ? 190 : 430, 6);
+      return;
+    }
+    if (!r) return;
+    const center = r.point("Socket_Vfx_Center");
+    if (["逆流", "反射", "改寫"].includes(e.kind) && a) {
+      this.vfx.circle(
+        a.root.position,
+        units[e.actor].a.colors[1],
+        1.12,
+        430,
+        6,
+      );
+      this.vfx.slash(
+        a.point("Socket_Weapon_R"),
+        center,
+        units[e.actor].a.colors[1],
+      );
+      a.play(e.kind === "逆流" ? "attack" : "skill_e");
+      return;
+    }
+    if (e.kind === "閃避") {
+      r.play("dodge");
+      return;
+    }
+    const heal = e.kind === "治療" || e.kind === "復活",
+      shield = e.kind === "護盾";
+    if (e.kind !== "傷害" && !heal && !shield) return;
+    if (heal || shield) {
+      if (e.kind === "復活") {
+        r.root.visible = true;
+        r.play("idle");
+      }
+      this.vfx.circle(
+        r.root.position,
+        heal ? "#63ffb2" : "#98cdff",
+        0.77,
+        fast ? 215 : 580,
+        shield ? 6 : 12,
+      );
+    } else {
+      if (r !== this.director.shot?.a) r.play("hit");
+      this.vfx.burst(center, color, fast ? 5 : 11);
+      r.root.traverse((x) => {
+        if (
+          x instanceof T.Mesh &&
+          x.material instanceof T.MeshStandardMaterial
+        ) {
+          const m = x.material;
+          if (this.flashes.has(m)) return;
+          const old = m.emissive.clone();
+          this.flashes.add(m);
+          m.emissive.setRGB(1.25, 1.25, 1.25);
+          setTimeout(
+            () => {
+              m.emissive.copy(old);
+              this.flashes.delete(m);
+            },
+            fast ? 58 : 108,
+          );
+        }
+      });
+    }
+    const el = document.createElement("div");
+    el.className = "pin number";
+    el.dataset.pin = String(e.target);
+    el.dataset.h = String(
+      1.28 +
+        0.32 *
+          (document.querySelectorAll('.number[data-pin="' + e.target + '"]')
+            .length %
+            3),
+    );
+    el.textContent = (heal ? "＋" : shield ? "盾 " : "−") + e.value;
+    if (heal || shield) el.style.color = heal ? "#8affcb" : "#b6dfff";
+    document.querySelector("main")?.append(el);
+    setTimeout(() => el.remove(), 700);
+  }
+  flashes = new Set<T.MeshStandardMaterial>();
+  async resolve(events: BattleEvent[], units: Unit[], fast: boolean) {
+    let source: T.Vector3 | undefined;
+    for (const e of events) {
+      const u = units[e.actor],
+        col = u?.a.colors[1] || "#ffd389";
+      if (e.kind === "運作") source = this.points.get(e.actor);
+      if (e.kind === "北斗落點") {
+        const z = (e.value - 3) * 1.46,
+          q = new V((u.side ? -1 : 1) * (2.92 + 0.44 * z), 0, z);
+        this.vfx.slash(q.clone().setY(4), q, col);
+        this.vfx.circle(q, col, 0.8, 395, 7);
+        await wait(fast ? 45 : 166);
+      }
+      if (e.kind === "傷害" && this.rigs[e.target]) {
+        const q = this.rigs[e.target].point("Socket_Vfx_Center");
+        if (source || u?.name === "盟煦")
+          this.vfx.slash(source?.clone().setY(1) || q.clone().setY(5), q, col);
+        if (u?.name === "陰嚎") {
+          this.audio.play("喪鐘");
+          this.vfx.circle(q, col, 1.42, 510);
+        }
+      }
+      this.impact(e, units, col, fast);
+    }
+    await wait(fast ? 95 : 355);
+  }
   async action(
     cmd: Command,
     units: Unit[],
     events: BattleEvent[],
     fast: boolean,
+    items: Construct[],
   ) {
-    const { actor: j, key: k, target: id } = cmd,
+    const { actor: j, target: id } = cmd,
       a = this.rigs[j],
       u = units[j],
-      color = u.a.colors[1],
-      ult = k === "R",
-      origin = a.root.position.clone(),
-      p = this.rigs[id]?.root.position.clone() || new V(),
-      scale = fast ? 0.36 : 1;
-    this.director.shot = { a, t: p, ult };
-    a.play({ A: "attack", Q: "skill_q", E: "skill_e", R: "ult_cast" }[k]);
-    if (ult) {
-      this.dim = 0.15;
-      this.vfx.circle(
-        origin,
-        color,
-        2,
-        1300 * scale,
-        [7, 6, 8, 5, 12, 9][factions.indexOf(u.a.faction)],
+      origin = a.root.position.clone();
+    const c = cue(
+      u.name,
+      cmd.reaction
+        ? ({ 收盾: "E", 引爆: "Q", 換影: "R", 返身: "E", 追斧: "E" } as const)[
+            cmd.reaction
+          ]
+        : cmd.key,
+      events,
+    );
+    const color = u.a.colors[1],
+      pos = (i: number) =>
+        this.rigs[i]?.root.position.clone() ||
+        this.points.get(i)?.clone() ||
+        origin.clone();
+    const build = items.find((x) =>
+      events.some((e) => e.kind === "架設" && e.target === x.id),
+    );
+    let p = aimAtCaster(c.motif) ? origin.clone() : pos(id);
+    if (build && !c.ult && c.motif !== "岩刺")
+      p.set(
+        (build.side ? 1 : -1) * (build.tags.includes("trap") ? -1 : 1),
+        0,
+        (build.lane - 2) * 1.46,
       );
-      this.audio.play("法陣");
-      await wait(960 * scale);
-      this.dim = 1;
-      this.director.shot.ult = false;
-    } else if (id !== j && units[id]?.side !== u.side) {
-      const ghost = clone(a.root),
-        mat = new T.MeshBasicMaterial({
-          color,
-          transparent: true,
-          opacity: 0.19,
-        });
-      ghost.traverse((x) => {
-        if (x instanceof T.Mesh) x.material = mat;
-      });
-      this.scene.add(ghost);
-      const start = performance.now();
-      await new Promise<void>((resolve) => {
-        const step = () => {
-          const t = Math.min(1, (performance.now() - start) / (260 * scale));
-          a.root.position.lerpVectors(origin, p, t * t * 0.43);
-          mat.opacity = 0.19 * (1 - t);
-          if (t < 1) requestAnimationFrame(step);
-          else resolve();
-        };
-        step();
-      });
-      ghost.removeFromParent();
-      mat.dispose();
-    }
-    this.vfx.slash(
-      a.point("Socket_Weapon_R"),
-      p.clone().add(new V(0, 1, 0)),
-      color,
-    );
-    await wait(175 * scale);
-    this.audio.play(
-      /鐘/.test(u.a.weapon)
-        ? "喪鐘"
-        : /弓|弩/.test(u.a.weapon)
-          ? "箭雨"
-          : /火|熔/.test(u.a.weapon)
-            ? "火海"
-            : "金屬",
-    );
-    this.stop.hit(ult);
-    this.director.shake = ult ? 0.045 : 0.018;
-    const affected = new Set(
-      events.filter((e) => e.kind === "傷害").map((e) => e.target),
-    );
-    for (const x of affected) {
-      const rig = this.rigs[x];
-      if (!rig) continue;
-      rig.play(units[x].hp ? "hit" : "death");
-      this.vfx.burst(rig.point("Socket_Vfx_Center"), color);
-      rig.root.traverse((m) => {
-        if (
-          m instanceof T.Mesh &&
-          m.material instanceof T.MeshStandardMaterial
-        ) {
-          const mat = m.material,
-            old = mat.emissive.clone();
-          mat.emissive.setRGB(3, 3, 3);
-          setTimeout(() => mat.emissive.copy(old), 112);
+    else if (cmd.structure != null && this.points.has(cmd.structure))
+      p = pos(cmd.structure);
+    const marks: T.Vector3[] = [],
+      groups = c.beats.map(() => [] as BattleEvent[]);
+    let index = 0,
+      explicit = false;
+    const seen = new Map<number, number>();
+    for (const e of events) {
+      if (e.kind === "燎原波次" || e.kind === "場邊彈射") {
+        index = e.value - Number(e.kind === "燎原波次");
+        explicit = true;
+      }
+      if (e.kind === "末發爆破") {
+        index = groups.length - 1;
+        explicit = true;
+      }
+      if (
+        !explicit &&
+        ((["傷害", "閃避", "落空"].includes(e.kind) && e.target !== j) ||
+          e.kind === "巨矢落空")
+      ) {
+        if (c.motif === "衛亭" || c.motif === "連踏") index = marks.length;
+        else {
+          index = seen.get(e.target) || 0;
+          seen.set(e.target, index + 1);
         }
-      });
+      }
+      index = Math.min(index, groups.length - 1);
+      groups[index].push(e);
+      if (
+        ["傷害", "場邊彈射", "閃避", "巨矢落空"].includes(e.kind) &&
+        !marks[index] &&
+        groups.length > 1
+      )
+        marks[index] =
+          e.kind === "巨矢落空"
+            ? p.clone().add(new V(0, 1.9, 1))
+            : pos(e.target);
     }
-    for (const e of events)
-      if (e.kind === "閃避" || e.kind === "復活")
-        this.rigs[e.actor === e.target ? e.actor : e.target]?.play(
-          e.kind === "閃避" ? "dodge" : "idle",
+    const gap = cmd.slot ?? units[id]?.slot ?? 2;
+    if (c.motif === "鴻罡")
+      for (const d of [0, 1, -1, 2, -2, 1, 0]) {
+        const z = (((gap + d + 5) % 5) - 2) * 1.46;
+        marks.push(new V((u.side ? -1 : 1) * (2.92 + 0.44 * z), 0.04, z));
+      }
+    const shot = (this.director.shot = { a, t: p, c, time: 0 }),
+      pose = perform(a, c),
+      ink = new Ink(u.a.colors);
+    this.scene.add(ink);
+    this.target.visible = this.focus.visible = false;
+    if (c.ult) this.audio.play("法陣");
+    let beat = 0;
+    await new Promise<void>((done) => {
+      this.frame = (dt) => {
+        const t = (shot.time = Math.min(
+          1,
+          shot.time + (Math.min(0.1, dt) * 1000) / (c.ms * (fast ? 0.36 : 1)),
+        ));
+        pose.reset();
+        pose.sample(t);
+        let goal = p;
+        if (c.motif === "連踏" && marks.length) {
+          goal = marks[0] || p;
+          for (let i = 1; i < marks.length; i++)
+            goal = goal
+              .clone()
+              .lerp(
+                marks[i] || p,
+                T.MathUtils.smoothstep(t, c.beats[i - 1], c.beats[i]),
+              );
+        }
+        approach(a, c, t, goal);
+        const close = !!this.director.close;
+        this.dim = close ? 0.15 : 1;
+        this.rim.position.copy(origin).add(new V(u.side ? -1 : 1, 2, 1));
+        this.rim.intensity = close ? 8 : 0;
+        for (const r of this.rigs) if (r !== a) r.model.visible = !close;
+        this.markers.visible = !close;
+        draw(
+          ink,
+          c,
+          t,
+          origin,
+          p,
+          a.point(
+            /箭|弩|衛亭|哨虞|鷹橡/.test(c.motif) &&
+              a.model.getObjectByName("Muzzle_Socket")
+              ? "Muzzle_Socket"
+              : "Socket_Weapon_R",
+          ),
+          marks,
+          gap,
         );
-    if (ult) this.vfx.circle(p, color, 4, 640);
-    await wait(340 * scale);
+        if (u.s.旋轉 && !c.ult)
+          for (let n = 0; n < 3; n++)
+            ink.ring(
+              origin,
+              1 + t * 2,
+              0.15,
+              ink.color,
+              18,
+              t * 12 + n * 2.094,
+              1.82,
+            );
+        if (u.s.旋轉 && !c.ult) ink.finish(Math.sin(t * Math.PI));
+        while (beat < c.beats.length && t >= c.beats[beat]) {
+          const batch = groups[beat++],
+            hit = batch.some((e) => e.kind === "傷害" || e.kind === "摧毀");
+          this.audio.play(
+            /鐘/.test(u.a.weapon)
+              ? "喪鐘"
+              : /弓|弩/.test(u.a.weapon)
+                ? "箭雨"
+                : /火|熔/.test(u.a.weapon)
+                  ? "火海"
+                  : hit
+                    ? "金屬"
+                    : "法陣",
+          );
+          if (hit) {
+            if (!fast && beat === groups.length) this.stop.hit(c.ult);
+            this.director.shake = c.ult ? 0.024 : 0.012;
+          }
+          for (const e of batch) this.impact(e, units, color, fast);
+          if (build && beat === 1)
+            this.vfx.circle(p, color, 0.81, fast ? 165 : 440, 6);
+        }
+        if (t === 1) {
+          this.frame = undefined;
+          done();
+        }
+      };
+    });
+    pose.end();
+    a.root.getObjectByName("影")?.position.set(0, 0.016, 0);
+    ink.dispose();
     this.director.shot = undefined;
-    for (let j = 1; j <= 7; j++) {
-      a.root.position.lerp(origin, 1 / (8 - j));
-      await wait(23 * scale);
-    }
     for (const x of units) this.rigs[x.id].root.visible = !!x.hp;
   }
 }

@@ -1,14 +1,11 @@
+import { fortress, surface, inlay } from "./Fortress";
 import * as T from "three";
-import { seal } from "./VfxSystem";
+
 export function arena(s: T.Scene) {
-  s.background = new T.Color(0x17141d);
-  s.fog = new T.FogExp2(0x1a1721, 0.034);
+  s.background = new T.Color(0x353044);
+  s.fog = new T.FogExp2(0x393445, 0.041);
   const cube = new T.BoxGeometry(),
-    stone = new T.InstancedMesh(
-      cube,
-      new T.MeshStandardMaterial({ roughness: 0.92 }),
-      1200,
-    );
+    stone = new T.InstancedMesh(cube, surface(), 1200);
   let count = 0;
   function block(
     x: number,
@@ -55,10 +52,11 @@ export function arena(s: T.Scene) {
   }
   for (let i = 0; i < 3; i++)
     block(0, 0.12 + i * 0.24, -5.29 - i * 0.45, 18, 0.24, 0.46, 0x686064);
+  fortress(s, block);
   stone.count = count;
   stone.receiveShadow = true;
   s.add(stone);
-  const floor = seal("#95703e", 4.4);
+  const floor = inlay();
   floor.position.y = 0.005;
   s.add(floor);
   const torches = [
@@ -73,10 +71,22 @@ export function arena(s: T.Scene) {
     lamp.position.set(x, 1.8, z);
     s.add(lamp);
     const fire = new T.Mesh(
-      new T.OctahedronGeometry(0.22),
+      new T.ConeGeometry(0.165, 0.53, 8, 3),
       new T.MeshBasicMaterial({ color: new T.Color(5, 1.5, 0.2) }),
     );
     lamp.add(fire);
+    for (let i = 0; i < 3; i++) {
+      const tongue = new T.Mesh(
+        new T.ConeGeometry(0.078, 0.51, 5),
+        new T.MeshBasicMaterial({ color: new T.Color(5, 0.62, 0.08) }),
+      );
+      tongue.position.set(
+        0.15 * Math.cos(i * 2.1),
+        -0.09,
+        0.15 * Math.sin(i * 2.1),
+      );
+      fire.add(tongue);
+    }
     const bowl = new T.Mesh(
       new T.CylinderGeometry(0.38, 0.16, 0.29, 9),
       new T.MeshStandardMaterial({ color: 0x49301b }),
@@ -89,6 +99,24 @@ export function arena(s: T.Scene) {
     );
     pole.position.set(x, 0.65, z);
     s.add(pole);
+    const trim = new T.MeshStandardMaterial({
+      color: 0x967044,
+      roughness: 0.38,
+      metalness: 0.54,
+    });
+    for (const y of [0.18, 0.92, 1.49]) {
+      const band = new T.Mesh(
+        new T.CylinderGeometry(
+          y > 1 ? 0.39 : 0.195,
+          y > 1 ? 0.37 : 0.21,
+          0.09,
+          12,
+        ),
+        trim,
+      );
+      band.position.set(x, y, z);
+      s.add(band);
+    }
     return lamp;
   });
   const sun = new T.DirectionalLight(0xffebd9, 2);
@@ -97,7 +125,42 @@ export function arena(s: T.Scene) {
   rim.position.set(-3, 4, -6);
   const sky = new T.HemisphereLight(0xffebe2, 0x887795, 1);
   s.add(sun, rim, sky);
+  const motes = new T.BufferAttribute(new Float32Array(126 * 3), 3);
+  const sparks = new T.Points(
+    new T.BufferGeometry().setAttribute("position", motes),
+    new T.PointsMaterial({
+      size: 0.035,
+      color: new T.Color(3, 1.2, 0.36),
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  sparks.frustumCulled = false;
+  s.add(sparks);
+  sun.castShadow = true;
+  Object.assign(sun.shadow.camera, {
+    left: -7,
+    right: 7,
+    top: 7,
+    bottom: -7,
+    near: 0.1,
+    far: 24,
+  });
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.normalBias = 0.024;
+  sun.shadow.camera.updateProjectionMatrix();
   return (t: number, d: number) => {
+    for (let i = 0; i < motes.count; i++) {
+      const p = torches[i % 6].position,
+        k = (i * 0.619 + t * (0.37 + (i % 4) * 0.1)) % 1;
+      motes.setXYZ(
+        i,
+        p.x + Math.sin(i + t * 3) * k * 0.46,
+        p.y + k * 1.66,
+        p.z + Math.cos(i + t) * k * 0.38,
+      );
+    }
+    motes.needsUpdate = true;
     sun.intensity = 1.55 * d;
     rim.intensity = 2 * d;
     sky.intensity = 1.1 * d;

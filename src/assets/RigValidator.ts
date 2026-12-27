@@ -40,12 +40,22 @@ export function validate(g: GLTF, h: number) {
     Socket_Weapon_L: [-0.42, h * 0.6, 0.32],
     Socket_Vfx_Center: [0, h * 0.5, 0],
   };
+  const alias: Record<string, string> = {
+    Socket_Weapon_R: "Weapon_Tip",
+    Socket_Weapon_L: "hand_l",
+    Socket_Vfx_Center: "VFX_Chest",
+    Camera_Ult_LookAt: "head",
+  };
   for (const [k, [x, y, z]] of Object.entries(points))
     if (!root.getObjectByName(k)) {
       const node = new T.Object3D();
       node.name = k;
-      node.position.set(x, y, z);
-      root.add(node);
+      const bone = model.getObjectByName(alias[k]);
+      if (bone) bone.add(node);
+      else {
+        node.position.set(x, y, z);
+        root.add(node);
+      }
     }
   let last: T.AnimationAction | undefined;
   function play(k: string) {
@@ -67,6 +77,8 @@ export function validate(g: GLTF, h: number) {
   play("idle");
   return {
     root,
+    model,
+    actions,
     mixer,
     play,
     missing,

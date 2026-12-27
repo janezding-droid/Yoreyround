@@ -105,22 +105,18 @@ function start() {
     })
     .catch(failure);
 }
-function next() {
+async function next() {
   const b = battle!;
   clearTimeout(scheduled);
   const before = b.log.events.length;
   const u = b.prepare();
-  for (const e of b.log.events.slice(before)) {
-    if (e.kind === "傷害" || e.kind === "復活") {
-      const r = scene.rigs[e.target];
-      if (r) {
-        r.play(e.kind === "復活" ? "idle" : "hit");
-        scene.vfx.burst(
-          r.point("Socket_Vfx_Center"),
-          e.kind === "復活" ? "#75ffc2" : "#ffb263",
-        );
-      }
-    }
+  const delayed = b.log.events.slice(before);
+  if (
+    delayed.some((e) => ["傷害", "復活", "北斗落點", "運作"].includes(e.kind))
+  ) {
+    locked = true;
+    await scene.resolve(delayed, b.units, fast);
+    locked = false;
   }
   for (const x of b.units) scene.rigs[x.id].root.visible = !!x.hp;
   if (!u) {
@@ -273,30 +269,11 @@ async function execute(cmd: Command) {
     '<div class="cast">' +
     a.name +
     "　◆　" +
-    a.a.skills[cmd.key].name +
+    (cmd.reaction || a.a.skills[cmd.key].name) +
     '</div><footer class="ults"><small>預約終結</small>' +
     ultBar(b) +
     "</footer>";
-  const damage = new Map<number, number>();
-  for (const e of events)
-    if (e.kind === "傷害")
-      damage.set(e.target, (damage.get(e.target) || 0) + e.value);
-  const timer = setTimeout(
-    () => {
-      for (const [id, n] of damage)
-        main.insertAdjacentHTML(
-          "beforeend",
-          '<div class="pin number" data-pin="' +
-            id +
-            '" data-h="1.5">−' +
-            n +
-            "</div>",
-        );
-    },
-    (cmd.key === "R" ? 1150 : 410) * (fast ? 0.36 : 1),
-  );
-  await scene.action(cmd, b.units, events, fast);
-  clearTimeout(timer);
+  await scene.action(cmd, b.units, events, fast, b.cm.items);
   locked = false;
   next();
 }
@@ -477,13 +454,12 @@ bind((v) => {
   if (auto) return;
   if (v.startsWith("react/")) {
     const [, id, reaction, to] = v.split("/");
-    b.play({
+    void execute({
       actor: +id,
       target: +to,
       key: "A",
       reaction: reaction as Command["reaction"],
     });
-    next();
     return;
   }
   if (v.startsWith("plan/")) {
