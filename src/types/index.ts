@@ -20,7 +20,15 @@ export interface ActionValue {
   av: number;
   speed: number;
 }
+export interface CustomState {
+  gauge: string;
+  phase: string;
+  counters: Record<string, number>;
+  stars: string[];
+  last?: Key;
+}
 export interface Unit extends ActionValue {
+  customState: CustomState;
   id: number;
   side: number;
   slot: number;
@@ -37,6 +45,9 @@ export interface Unit extends ActionValue {
   taken: number;
 }
 export interface Construct extends ActionValue {
+  tags: ("blocking" | "destructible" | "trap")[];
+  lane: number;
+  gap?: number;
   id: number;
   side: number;
   owner: Unit;
@@ -48,6 +59,13 @@ export interface Construct extends ActionValue {
 }
 export type Target = Unit | Construct;
 export interface Command {
+  reaction?: "收盾" | "引爆" | "換影" | "返身" | "追斧";
+  slot?: number;
+  direction?: 1 | -1;
+  picks?: number[];
+  structure?: number;
+  option?: boolean;
+  step?: number;
   actor: number;
   key: Key;
   target: number;

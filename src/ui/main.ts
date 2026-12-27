@@ -1,3 +1,5 @@
+import { Tactics } from "./Tactics";
+const tactics = new Tactics();
 import "./style.css";
 import { agents } from "../data/agents";
 import { factions } from "../data/synergies";
@@ -106,14 +108,28 @@ function start() {
 function next() {
   const b = battle!;
   clearTimeout(scheduled);
+  const before = b.log.events.length;
   const u = b.prepare();
+  for (const e of b.log.events.slice(before)) {
+    if (e.kind === "傷害" || e.kind === "復活") {
+      const r = scene.rigs[e.target];
+      if (r) {
+        r.play(e.kind === "復活" ? "idle" : "hit");
+        scene.vfx.burst(
+          r.point("Socket_Vfx_Center"),
+          e.kind === "復活" ? "#75ffc2" : "#ffb263",
+        );
+      }
+    }
+  }
   for (const x of b.units) scene.rigs[x.id].root.visible = !!x.hp;
   if (!u) {
     finish();
     return;
   }
   actor = u.id;
-  key = "A";
+  tactics.reset();
+  key = b.can(u, "A") ? "A" : b.can(u, "Q") ? "Q" : "E";
   target = b.targets(u, key)[0].id;
   if (queued) {
     const c = queued;
@@ -145,7 +161,11 @@ function schedule() {
       )
         void execute(decide(battle));
     },
-    fast ? 160 : 790,
+    fast
+      ? 160
+      : battle?.team(0).some((x) => battle!.reactions(x).length)
+        ? 2100
+        : 790,
   );
 }
 function ultBar(b: BattleEngine) {
@@ -213,11 +233,13 @@ function draw() {
     .sort((x, y) => x.av - y.av);
   const t = targets.find((x) => x.id === target) ?? targets[0];
   target = t.id;
+  scene.arrange(b.units);
   scene.structures(b.cm.items, b.cm.field?.name);
   scene.mark(actor, target);
   main.innerHTML = `<nav><strong>第 ${b.turn + 1} 回</strong>${[p, ...list.slice(0, 6)].map((x, i) => '<span class="' + (x.side ? "foe" : "") + '">' + x.name + " <small>" + (i ? Math.ceil(x.av) : "行動") + "</small></span>").join("")}<div></div>${btn("log", "戰報")}${btn("debug", "檢視")}${btn("speed", fast ? "快速" : "原速")}${btn("auto", auto ? "手動" : "自動")}${btn("back", "離場")}</nav>
 ${b.units
   .filter((u) => u.hp)
+  .sort((a, b) => a.slot - b.slot)
   .map(label)
   .join("")}
 <div class="builds">${b.cm.field?.name || ""}${b.cm.items
@@ -227,12 +249,12 @@ ${b.units
     .map((c) =>
       btn(
         "aim" + c.id,
-        (c.side ? "敵" : "我") + c.name + " " + c.hp,
+        (c.side ? "敵" : "我") + c.name + "〔" + (c.lane + 1) + "〕 " + c.hp,
         c.id === target ? "sel" : "",
       ),
     )
     .join("")}</div>
-<footer><div class="row"><div class="ults"><small>插隊</small>${ultBar(b)}</div><span>${b.log.events.at(-1)?.text || "兩軍列陣"}</span></div>
+<footer>${tactics.render(b, a, key, manual, btn)}<div class="row"><div class="ults"><small>插隊</small>${ultBar(b)}</div><span>${b.log.events.at(-1)?.text || "兩軍列陣"}</span></div>
 <div class="row"><div class="brief"><strong>${a.name}　${a.a.skills[key].name}</strong>　→　${t.name}<br><span>${manual ? a.a.skills[key].desc : "正在行動…"}</span></div>
 ${manual ? '<div class="actions">' + keys.map((k) => btn("key" + k, "<small>" + { A: "普攻", Q: "Ｑ", E: "Ｅ", R: "Ｒ" }[k] + "</small> " + (k === "A" ? "攻擊" : k === "R" ? "終結" : k === "Q" ? "一技" : "二技") + ((k === "Q" || k === "E") && a.v[k] ? " " + a.v[k] : ""), k === key ? "sel" : "", !b.can(a, k))).join("") + btn("go", "施放", "gold") + "</div>" : ""}</div>
 ${manual && targets.some((x) => !x.hp) ? targets.map((x) => btn("aim" + x.id, "復活 " + x.name)).join("") : ""}</footer>`;
@@ -419,6 +441,7 @@ bind((v) => {
     clearTimeout(scheduled);
     auto = false;
     actor = a.id;
+    tactics.reset();
     key = "R";
     target = b.targets(a, key)[0].id;
     draw();
@@ -452,11 +475,28 @@ bind((v) => {
   }
   const a = b.units[actor];
   if (auto) return;
+  if (v.startsWith("react/")) {
+    const [, id, reaction, to] = v.split("/");
+    b.play({
+      actor: +id,
+      target: +to,
+      key: "A",
+      reaction: reaction as Command["reaction"],
+    });
+    next();
+    return;
+  }
+  if (v.startsWith("plan/")) {
+    tactics.input(v, a, key);
+    draw();
+    return;
+  }
   if (a.side && v === "R") {
     const r = b.team(0).find((x) => b.can(x, "R"));
     if (r) {
       clearTimeout(scheduled);
       actor = r.id;
+      tactics.reset();
       key = "R";
       target = b.targets(r, key)[0].id;
       draw();
@@ -465,13 +505,14 @@ bind((v) => {
   }
   if (a.side) return;
   if (v === "go") {
-    void execute({ actor, key, target });
+    void execute({ actor, key, target, ...tactics.plan });
     return;
   }
   if (v === "R" && !b.can(a, "R")) {
     const r = b.team(0).find((x) => b.can(x, "R"));
     if (r) {
       actor = r.id;
+      tactics.reset();
       key = "R";
       draw();
     }
@@ -483,12 +524,20 @@ bind((v) => {
       next();
       return;
     }
+    if (key !== k) tactics.reset();
     key = k;
   }
   const t = b
     .targets(a, key)
     .find((x) => v === "aim" + x.id || ("a" in x && v === String(x.slot + 1)));
-  if (t) target = t.id;
+  if (t) {
+    target = t.id;
+    if (a.name === "鴻罡" && key === "E") {
+      const picks = (tactics.plan.picks ??= []);
+      if (picks.length === 3) picks.length = 0;
+      picks.push(t.id);
+    }
+  }
   draw();
 });
 draft();

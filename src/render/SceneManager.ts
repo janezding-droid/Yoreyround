@@ -118,12 +118,31 @@ export class SceneManager {
       }
     });
   }
+  arrange(units: Unit[]) {
+    for (const u of units) {
+      const r = this.rigs[u.id],
+        group = units.filter(
+          (x) => x.hp && x.side === u.side && x.slot === u.slot,
+        );
+      if (!r || !u.hp) continue;
+      const z = (u.slot - 2) * 1.46,
+        dx = group.indexOf(u) - (group.length - 1) / 2;
+      r.root.position.set(
+        (u.side ? 1 : -1) * (2.92 + 0.44 * z + dx * 0.73),
+        0,
+        z + dx * 0.16,
+      );
+      r.root.visible = !u.side || !u.s.隱身 || !!u.s.顯形;
+    }
+  }
   structures(items: Construct[], field?: string) {
     const list = items.filter(
       (c) => c.hp && !(c.side && ["符陣", "暗哨", "捕獸夾"].includes(c.name)),
     );
     const fingerprint =
-      field + "-" + list.map((c) => c.id + c.name + c.side).join();
+      field +
+      "-" +
+      list.map((c) => c.id + c.name + c.side + ":" + c.lane).join();
     if (this.markers.name === fingerprint) return;
     this.markers.name = fingerprint;
     this.markers.traverse((x) => {
@@ -143,7 +162,7 @@ export class SceneManager {
       const x = (c.side ? 1 : -1) * (trap ? -1 : 1),
         color = c.owner.a.colors[1];
       const g = seal(color, 0.42, 6);
-      g.position.set(x, 0.03, (c.slot - 1) * 1.65);
+      g.position.set(x, 0.03, (c.lane - 2) * 1.46);
       this.markers.add(g);
       const mat = new T.MeshStandardMaterial({
         color: 0x514538,
@@ -158,6 +177,23 @@ export class SceneManager {
         return o;
       };
       if (trap) continue;
+      if (c.name === "殘影" || c.name === "幻身") {
+        const shade = clone(this.rigs[c.owner.id].root);
+        const glow = new T.MeshBasicMaterial({
+          transparent: true,
+          opacity: 0.47,
+          color: c.owner.a.colors[1],
+        });
+        shade.traverse((x) => {
+          if (x instanceof T.Mesh) {
+            x.geometry = x.geometry.clone();
+            x.material = glow;
+          }
+        });
+        shade.position.set(x * 0.4, 0, 0);
+        g.add(shade);
+        continue;
+      }
       if (c.name.includes("旗") || c.name === "長矛") {
         add(new T.CylinderGeometry(0.025, 0.035, 1.65), 0.83);
         add(new T.ConeGeometry(0.095, 0.33), 1.8);

@@ -438,3 +438,49 @@ aside h3 {
     padding: 0.24em 0.55em;
   }
 }
+.tactics {
+  position: absolute;
+  bottom: 100%;
+  right: 1vw;
+  max-width: 98vw;
+  text-align: right;
+  font-size: 0.89em;
+  text-shadow: 1px 2px 4px black;
+}
+.tactics > div {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.25em;
+  padding: 0.35em 0;
+}
+.tactics button {
+  min-height: 2.5em;
+}
+.gauge {
+  position: absolute;
+  bottom: 100%;
+  left: 1vw;
+  font-size: 0.8em;
+  color: var(--gold);
+  background: #0b0a0dbb;
+  padding: 0.3em;
+  pointer-events: none;
+}
+.tactics small {
+  background: #0b0a0dcc;
+}
+.pin {
+  z-index: 2;
+}
+@media (max-height: 500px) {
+  .gauge {
+    bottom: calc(100% + 3.6em);
+  }
+  .tactics button {
+    font-size: 11px;
+  }
+  .tactics small {
+    font-size: 10px;
+  }
+}

@@ -8,11 +8,11 @@ export class ConstructManager {
       (x) => x.hp > 0 && x.side === side && (!name || x.name === name),
     );
   }
-  add(owner: Unit, name: string, bonus: number) {
+  add(owner: Unit, name: string, bonus: number, lane = owner.slot) {
     const side = owner.side,
       old = this.list(side, name),
       all = this.list(side);
-    const limit = ["靈狼", "長矛", "炸藥桶", "烽火台"].includes(name)
+    const limit = ["靈狼", "長矛", "炸藥桶", "烽火台", "幻身"].includes(name)
       ? 3
       : name === "弩塔"
         ? 2
@@ -27,7 +27,12 @@ export class ConstructManager {
     const max = Math.round(
       (["岩牆", "玉屏"].includes(name) ? 340 : 190) * (1 + bonus),
     );
-    const c = {
+    const tags: Construct["tags"] = ["destructible"];
+    if (["岩牆", "玉屏", "四劍掩體"].includes(name)) tags.push("blocking");
+    if (["符陣", "捕獸夾", "暗哨"].includes(name)) tags.push("trap");
+    const c: Construct = {
+      tags,
+      lane,
       id: this.serial++,
       owner,
       side,
@@ -37,7 +42,7 @@ export class ConstructManager {
       max,
       speed,
       av: 10000 / speed,
-      life: 4,
+      life: name === "響哨箭" ? 2 : 4,
     };
     this.items = this.items.filter((x) => x.hp > 0);
     this.items.push(c);

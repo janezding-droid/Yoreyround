@@ -94,6 +94,10 @@ for (const a of agents)
         b.units[1].hp = 0;
         b.units[1].v.魂 = 1;
       }
+      if (k === "E" && ["虹胤", "郡埕"].includes(a.name)) {
+        expect(b.can(u, k)).toBe(false);
+        b.build(u, a.name === "虹胤" ? "烽火台" : "長矛");
+      }
       u.av = 0;
       u.energy = 100;
       b.play({ actor: 0, target: b.targets(u, k)[0].id, key: k });
@@ -116,8 +120,8 @@ test("改寫追加擲矛", () => {
   b.units[5].av = 0;
   b.play({ actor: 5, key: "Q", target: 0 });
   expect(b.cm.list(0, "長矛")).toHaveLength(1);
-  expect(b.units[5].s.火海).toBeTruthy();
-  expect(b.units[0].s.火海).toBeFalsy();
+  expect(b.field.at(b.units[5], "火海")).toBeTruthy();
+  expect(b.field.at(b.units[0], "火海")).toBeFalsy();
 });
 test("號角追擊顯形目標", () => {
   const b = game("哨騎", "哨虞");
@@ -130,7 +134,7 @@ test("號角追擊顯形目標", () => {
 });
 test("捕獸夾追加死期", () => {
   const b = game("鷹橡", "陰嚎");
-  b.build(b.units[0], "捕獸夾");
+  b.build(b.units[0], "捕獸夾", 1);
   b.start(b.units[6]);
   expect(b.units[6].s.定身).toBe(1);
   expect(b.units[6].v.死期).toBe(1);
@@ -143,6 +147,8 @@ test("復活限一次", () => {
   u.energy = 100;
   expect(b.can(u, "R")).toBe(true);
   cast(b, u, t, "R");
+  expect(t.hp).toBe(0);
+  b.field.resolve(b.field.timers[0]);
   expect(t.hp).toBe(t.max / 2);
   b.hurt(b.units[5], t, 99999);
   expect(b.can(u, "R")).toBe(false);
