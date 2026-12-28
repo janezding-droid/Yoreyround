@@ -17,10 +17,21 @@ const options: Record<string, [string, string]> = {
 };
 export class Tactics {
   plan: Partial<Command> = {};
+  variant(a: Unit, k: Key) {
+    if (this.plan.option === undefined) return "";
+    return options[a.name + k]?.[Number(this.plan.option)] || "";
+  }
   reset() {
     this.plan = {};
   }
-  render(b: BattleEngine, a: Unit, k: Key, manual: boolean, btn: Button) {
+  render(
+    b: BattleEngine,
+    a: Unit,
+    k: Key,
+    manual: boolean,
+    btn: Button,
+    open: boolean,
+  ) {
     const c = this.plan,
       code = a.name + k,
       s = a.customState,
@@ -63,38 +74,78 @@ export class Tactics {
       )
       .join(" ");
     let buttons = "";
-    if (manual) {
+    if (manual && open) {
+      function choose(
+        label: string,
+        kind: string,
+        values: [string, number][],
+        selected: number,
+      ) {
+        return (
+          "<section><strong>" +
+          label +
+          "</strong>" +
+          values
+            .map(([text, n]) =>
+              btn("plan/" + kind + "/" + n, text, n === selected ? "sel" : ""),
+            )
+            .join("") +
+          "</section>"
+        );
+      }
       if (k !== "R")
-        buttons += btn(
-          "plan/step",
-          "移動 " + (c.step === undefined ? "停" : c.step + 1),
+        buttons += choose(
+          "出招前移動",
+          "step",
+          [
+            ["留在 " + (a.slot + 1) + " 槽", -1],
+            ...[a.slot - 1, a.slot + 1]
+              .filter((x) => x >= 0 && x <= 4)
+              .map((x): [string, number] => ["移至 " + (x + 1) + " 槽", x]),
+          ],
+          c.step ?? -1,
         );
       if (
         "虹胤Q 貫成E 城礫Q 城礫E 峻欽R 哨騎E 官儀Q 官儀E 辛符Q 雁序Q 雁序E 雁序R 哨虞Q 哨虞E 茈菘Q 茈菘E 緻璞Q 緻璞E 衛亭Q 衛亭E 郡埕Q 郡埕R 鷹橡Q 鷹橡E 鷹橡R 崇役E"
           .split(" ")
           .includes(code)
       )
-        buttons += btn(
-          "plan/slot",
-          (code === "鷹橡R" || code === "郡埕R" ? "缺口" : "落點") +
-            " " +
-            (c.slot === undefined ? "預設" : c.slot + 1),
+        buttons += choose(
+          code === "鷹橡R" || code === "郡埕R" ? "缺口" : "技能落點",
+          "slot",
+          [
+            ["預設", -1],
+            ...Array.from({ length: 5 }, (_, i): [string, number] => [
+              String(i + 1),
+              i,
+            ]),
+          ],
+          c.slot ?? -1,
         );
-      if (["貫成E", "虹胤E", "鑫鎧E", "雨槐E"].includes(code))
-        buttons += btn(
-          "plan/direction",
-          c.direction === 1
-            ? "往五槽"
-            : c.direction === -1
-              ? "往一槽"
-              : "自動方向",
+      if (["貫成E", "虹胤E", "鑫鎧E"].includes(code))
+        buttons += choose(
+          "方向",
+          "direction",
+          [
+            ["自動", 0],
+            ["往 1 槽", -1],
+            ["往 5 槽", 1],
+          ],
+          c.direction ?? 0,
         );
-      if (optionsFor)
-        buttons += btn(
-          "plan/option",
-          optionsFor[+(c.option ?? code === "城礫E")],
-          "sel",
-          code === "鼎渝A" && !b.can(a, "E"),
+      if (
+        optionsFor &&
+        (code !== "城礫E" || b.cm.list(a.side, "岩牆").length) &&
+        (code !== "鼎渝A" || b.can(a, "E"))
+      )
+        buttons += choose(
+          "出招方式",
+          "option",
+          [
+            [optionsFor[0], 0],
+            [optionsFor[1], 1],
+          ],
+          +(c.option ?? code === "城礫E"),
         );
       if (["緻璞E", "虹胤E", "城礫E"].includes(code)) {
         const list = b.cm
@@ -131,37 +182,45 @@ export class Tactics {
     const gauge = s.stars.length
       ? s.stars.join("・")
       : String(a.v[s.gauge] || 0);
+    const data = [info, zones, a.s.獵圍 ? "獵圍缺口 " + (a.v.缺口 + 1) : ""]
+      .filter(Boolean)
+      .join("　");
     return (
-      '<div class="tactics"><small>' +
-      [info, zones, a.s.獵圍 ? "獵圍缺口 " + (a.v.缺口 + 1) : ""]
-        .filter(Boolean)
-        .join("　") +
-      "</small><div>" +
-      reactions.join("") +
-      buttons +
-      '</div></div><div class="gauge">' +
-      s.phase +
-      "　" +
-      s.gauge +
-      " " +
-      gauge +
-      "</div>"
+      (manual && open
+        ? '<div class="plans"><header><strong>' +
+          a.name +
+          " · " +
+          a.a.skills[k].name +
+          "</strong>" +
+          btn("resetPlan", "清除設定") +
+          btn("tactics", "完成", "gold") +
+          "</header>" +
+          buttons +
+          "<p>" +
+          s.phase +
+          "　" +
+          s.gauge +
+          " " +
+          gauge +
+          "　" +
+          data +
+          "</p></div>"
+        : "") +
+      (reactions.length
+        ? '<div class="react">立即反應 ' + reactions.join("") + "</div>"
+        : "") +
+      (data && !open ? '<div class="zones">' + data + "</div>" : "")
     );
   }
-  input(v: string, a: Unit, key: Key) {
-    const [, kind, num] = v.split("/"),
+  input(v: string) {
+    const [, kind, n] = v.split("/"),
+      num = Number(n),
       c = this.plan;
-    if (kind === "step") {
-      const moves = [
-        undefined,
-        ...[a.slot - 1, a.slot + 1].filter((x) => x >= 0 && x < 5),
-      ];
-      c.step = moves[(moves.indexOf(c.step) + 1) % moves.length];
-    }
-    if (kind === "slot") c.slot = c.slot === 4 ? undefined : (c.slot ?? -1) + 1;
-    if (kind === "direction") c.direction = c.direction === 1 ? -1 : 1;
-    if (kind === "option") c.option = !(c.option ?? a.name + key === "城礫E");
-    if (kind === "structure") c.structure = +num || undefined;
+    if (kind === "step" || kind === "slot") c[kind] = num < 0 ? undefined : num;
+    if (kind === "direction")
+      c.direction = num === 1 || num === -1 ? num : undefined;
+    if (kind === "option") c.option = !!num;
+    if (kind === "structure") c.structure = num || undefined;
     if (kind === "picks") c.picks = [];
   }
 }

@@ -97,7 +97,10 @@ export class SceneManager {
         el.style.left = (1 + v.x) * 50 + "%";
         let y = ((1 - v.y) * innerHeight) / 2;
         const side = Number(el.dataset.pin) >= 5 ? 1 : 0;
-        if (!el.classList.contains("number")) {
+        if (
+          !el.classList.contains("number") &&
+          !el.classList.contains("aimSpot")
+        ) {
           y = Math.max(y, bottoms[side] + (innerHeight < 500 ? 30 : 37));
           bottoms[side] = y;
         }
